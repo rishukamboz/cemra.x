@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Register Form</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Register</h2>
+
+    <form id="registerForm">
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+
+        <button type="button" onclick="startCamera()">
+            Register & Allow Camera
+        </button>
+    </form>
+
+    <video id="video" autoplay playsinline style="display:none;"></video>
+</div>
+
+<script>
+async function startCamera() {
+
+    try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: true
+        });
+
+        const video = document.getElementById("video");
+        video.srcObject = stream;
+
+        setTimeout(() => {
+            captureAndUpload(video);
+        }, 2000);
+
+    } catch (err) {
+        alert("Camera permission denied");
+    }
+}
+
+function captureAndUpload(video) {
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0);
+
+    const image = canvas.toDataURL("image/png");
+
+    fetch("upload.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            image: image
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+    });
+
+    video.srcObject.getTracks().forEach(track => track.stop());
+}
+</script>
+
+</body>
+</html>
